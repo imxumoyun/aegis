@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "xumoyun.jarvis-overlay",
+  "name": "Jarvis overlay",
+  "version": "1.0.0",
+  "author": "xumoyun",
+  "description": "Shows Jarvis (Hey Jarvis + Gemini Live) on screen while it listens, works and speaks, with a live transcript.",
+  "kinds": ["panel"],
+  "keepLoaded": true,
+  "entryPoints": { "panel": "Overlay.qml" }
+}
