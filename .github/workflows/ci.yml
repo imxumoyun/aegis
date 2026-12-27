@@ -17,25 +17,25 @@ jobs:
       - name: System packages (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libportaudio2
-      - name: Install Jarvis as users do
+      - name: Install Aegis as users do
         run: uv tool install --python 3.11 .
       - name: Check it
         shell: bash
         run: |
-          jarvis version
-          jarvis doctor
-          "$(uv tool dir)/jarvis-uz/${{ runner.os == 'Windows' && 'Scripts/python.exe' || 'bin/python' }}" -c "
-          from jarvis_uz import wakeword
+          aegis version
+          aegis doctor
+          "$(uv tool dir)/aegis/${{ runner.os == 'Windows' && 'Scripts/python.exe' || 'bin/python' }}" -c "
+          from aegis import wakeword
           import numpy as np
-          wakeword.download()
+          assert wakeword.models_present()
           w = wakeword.WakeWord(0.5)
           print('wake score on silence:', [w.predict(np.zeros(1280, dtype=np.int16)) for _ in range(8)][-1])
-          from jarvis_uz.tools import build, declarations
+          from aegis.tools import build, declarations
           d, tools = build()
           print(d.os_desc, len(tools), 'tools')
           assert len(declarations(tools)[1]['function_declarations']) == len(tools)
-          from jarvis_uz.app import Settings, system_prompt
-          assert 'Jarvis' in system_prompt(Settings(), d, tools)
+          from aegis.app import Settings, system_prompt
+          assert 'Aegis' in system_prompt(Settings(), d, tools)
           "
 
   fedora:
@@ -47,5 +47,5 @@ jobs:
       - name: Install with install.sh from this checkout
         run: |
           tar czf /tmp/src.tar.gz --exclude=.git -C .. "$(basename "$PWD")"
-          JARVIS_SOURCE=/tmp/src.tar.gz JARVIS_NO_SETUP=1 sh install.sh
-          ~/.local/bin/jarvis doctor
+          AEGIS_SOURCE=/tmp/src.tar.gz AEGIS_NO_SETUP=1 sh install.sh
+          ~/.local/bin/aegis doctor

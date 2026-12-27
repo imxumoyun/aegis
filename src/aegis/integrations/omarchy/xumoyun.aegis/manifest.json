@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "xumoyun.aegis",
+  "name": "Aegis",
+  "version": "1.0.0",
+  "author": "xumoyun",
+  "description": "Aegis voice assistant in the bar: status, turn on or off, show or hide the on-screen card, talk without the wake word.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Aegis", "description": "Aegis voice assistant status and controls", "category": "System", "allowMultiple": false, "defaultSection": "right" }
+}

@@ -1,17 +1,17 @@
 #!/bin/sh
-# Jarvis o'rnatuvchisi (Linux: Ubuntu, Debian, Mint, Fedora, Arch, Omarchy, openSUSE).
+# Aegis o'rnatuvchisi (Linux: Ubuntu, Debian, Mint, Fedora, Arch, Omarchy, openSUSE).
 #
-#   curl -fsSL https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.sh | sh
-#   (curl yo'q bo'lsa: wget -qO- https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.sh | sh)
+#   curl -fsSL https://raw.githubusercontent.com/imxumoyun/aegis/main/install.sh | sh
+#   (curl yo'q bo'lsa: wget -qO- https://raw.githubusercontent.com/imxumoyun/aegis/main/install.sh | sh)
 #
 # 1) zarur tizim paketlari (ovoz kutubxonasi, bildirishnomalar, klaviatura/oyna yordamchilari)
 # 2) uv (Python va kutubxonalarni o'zi yuklaydi; tizim Python'iga tegmaydi)
-# 3) Jarvis
-# 4) jarvis setup: Google API kaliti, "Hey Jarvis" modeli, kompyuter yonganda ishga tushish
+# 3) Aegis
+# 4) aegis setup: Google API kaliti, "Hey Aegis" modeli, kompyuter yonganda ishga tushish
 set -eu
 
-REPO="${JARVIS_REPO:-https://github.com/imxumoyun/jarvis-uz}"
-REF="${JARVIS_REF:-main}"
+REPO="${AEGIS_REPO:-https://github.com/imxumoyun/aegis}"
+REF="${AEGIS_REF:-main}"
 
 say() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
@@ -74,7 +74,7 @@ system_packages() {
 main() {
   case "$(uname -s)" in
     Linux) ;;
-    *) warn "Bu skript Linux uchun. Windows'da PowerShell'da:  irm https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.ps1 | iex"; exit 1 ;;
+    *) warn "Bu skript Linux uchun. Windows'da PowerShell'da:  irm https://raw.githubusercontent.com/imxumoyun/aegis/main/install.ps1 | iex"; exit 1 ;;
   esac
 
   system_packages
@@ -89,24 +89,24 @@ main() {
 
   extra=""
   is_wlroots && extra="[wayland]"
-  src="jarvis-uz${extra} @ ${REPO}/archive/${REF}.tar.gz"
-  [ -n "${JARVIS_SOURCE:-}" ] && src="jarvis-uz${extra} @ ${JARVIS_SOURCE}"
+  src="aegis${extra} @ ${REPO}/archive/${REF}.tar.gz"
+  [ -n "${AEGIS_SOURCE:-}" ] && src="aegis${extra} @ ${AEGIS_SOURCE}"
 
-  say "Jarvis o'rnatilmoqda (birinchi marta 1-3 daqiqa)"
-  uv tool install --quiet --python 3.11 --force --reinstall-package jarvis-uz "$src"
+  say "Aegis o'rnatilmoqda (birinchi marta 1-3 daqiqa)"
+  uv tool install --quiet --python 3.11 --force --reinstall-package aegis "$src"
 
   bin="$(uv tool dir --bin 2>/dev/null || echo "$HOME/.local/bin")"
   case ":$PATH:" in *":$bin:"*) ;; *) uv tool update-shell >/dev/null 2>&1 || true ;; esac
 
-  if [ -n "${JARVIS_NO_SETUP:-}" ]; then
-    say "O'rnatildi. Sozlash: jarvis setup"
+  if [ -n "${AEGIS_NO_SETUP:-}" ]; then
+    say "O'rnatildi. Sozlash: aegis setup"
     return 0
   fi
   say "Sozlash"
   if [ -r /dev/tty ] && [ -w /dev/tty ]; then
-    "$bin/jarvis" setup </dev/tty
+    "$bin/aegis" setup </dev/tty
   else
-    "$bin/jarvis" setup
+    "$bin/aegis" setup
   fi
 }
 

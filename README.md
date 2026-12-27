@@ -1,11 +1,11 @@
-# Jarvis — o'zbekcha ovozli yordamchi
+# Aegis — o'zbekcha ovozli yordamchi
 
-"**Hey Jarvis**" deysiz — Jarvis o'zbek tilida javob beradi va kompyuteringizni boshqaradi: dastur ochadi,
+"**Hey Aegis**" (o'qilishi: "Hey Eyjis") deysiz — Aegis o'zbek tilida javob beradi va kompyuteringizni boshqaradi: dastur ochadi,
 musiqa qo'yadi, ob-havoni aytadi, oynalarni boshqaradi, ekranga qarab tugma bosadi.
 
 - Linux (Ubuntu, Fedora, Debian, Mint, Arch, Omarchy) va Windows 10/11 da ishlaydi.
 - Suhbat Google **Gemini Live** orqali. Har kim **o'zining bepul Google API kalitini** ulaydi.
-- "Hey Jarvis" so'zi kompyuterning o'zida, internetsiz aniqlanadi. Ovozingiz Google'ga faqat shu so'zdan
+- "Hey Aegis" so'zi kompyuterning o'zida, internetsiz aniqlanadi. Ovozingiz Google'ga faqat shu so'zdan
   keyin, suhbat davomida yuboriladi.
 
 ## O'rnatish
@@ -15,19 +15,19 @@ Bitta buyruq. U kerakli hamma narsani o'zi o'rnatadi, keyin Google API kalitini 
 **Linux** (terminalda):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/imxumoyun/aegis/main/install.sh | sh
 ```
 
 `curl` bo'lmasa:
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.sh | sh
+wget -qO- https://raw.githubusercontent.com/imxumoyun/aegis/main/install.sh | sh
 ```
 
 **Windows** (Pusk → "PowerShell" ni oching va yozing):
 
 ```powershell
-irm https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/imxumoyun/aegis/main/install.ps1 | iex
 ```
 
 Administrator huquqi kerak emas. Birinchi o'rnatish 1–3 daqiqa davom etadi.
@@ -40,15 +40,15 @@ O'rnatish oxirida kichik oyna ochiladi:
 2. Google hisobingiz bilan kiring va **Create API key** ni bosing.
 3. Kalitni nusxalang (**Copy**), oynadagi **Joylash** va **Saqlash** tugmalarini bosing.
 
-Jarvis kalitni tekshiradi va saqlaydi. Shu bilan tamom: Jarvis ishga tushadi va har safar kompyuter yonganda o'zi
+Aegis kalitni tekshiradi va saqlaydi. Shu bilan tamom: Aegis ishga tushadi va har safar kompyuter yonganda o'zi
 yonadi.
 
-Keyinchalik kalitni almashtirish: yangi kalitni nusxalang va `jarvis set-key` buyrug'ini bering (yoki
-`jarvis setup --key-only`). Windows'da soat yonidagi Jarvis belgisi menyusidan ham qo'yish mumkin.
+Keyinchalik kalitni almashtirish: yangi kalitni nusxalang va `aegis set-key` buyrug'ini bering (yoki
+`aegis setup --key-only`). Windows'da soat yonidagi Aegis belgisi menyusidan ham qo'yish mumkin.
 
 ## Foydalanish
 
-"Hey Jarvis" deng, qisqa signal eshitiladi, keyin gapiring:
+"Hey Aegis" deng, qisqa signal eshitiladi, keyin gapiring:
 
 - "Telegramni och", "brauzerni yop", "terminalga o't"
 - "Ertaga Toshkentda havo qanday bo'ladi?", "Dollar kursi qancha?"
@@ -57,47 +57,47 @@ Keyinchalik kalitni almashtirish: yangi kalitni nusxalang va `jarvis set-key` bu
 - "Ovozingni almashtir", "5 daqiqadan keyin eslat"
 - "Rahmat" yoki "bo'ldi" — suhbat tugaydi.
 
-"Hey Jarvis" demasdan gaplashish:
+"Hey Aegis" demasdan gaplashish:
 
 | Tizim | Qanday |
 | --- | --- |
 | Windows | **Ctrl+Alt+J**, yoki soat yonidagi mikrofon belgisini bosing |
-| Omarchy | paneldagi Jarvis tugmasi (o'ng tugma = gaplashish) |
-| Ubuntu, Fedora va boshqalar | o'zingiz klaviatura yorlig'i qo'ying: Sozlamalar → Klaviatura → Maxsus yorliqlar → buyruq `jarvis toggle` |
+| Omarchy | paneldagi Aegis tugmasi (o'ng tugma = gaplashish) |
+| Ubuntu, Fedora va boshqalar | o'zingiz klaviatura yorlig'i qo'ying: Sozlamalar → Klaviatura → Maxsus yorliqlar → buyruq `aegis toggle` |
 
 ## Yoqish va o'chirish
 
 ```bash
-jarvis stop
+aegis stop
 ```
 
-Jarvis o'chadi va **o'zingiz yoqmaguningizcha** qayta yonmaydi (kompyuter qayta yonganda ham).
+Aegis o'chadi va **o'zingiz yoqmaguningizcha** qayta yonmaydi (kompyuter qayta yonganda ham).
 
 ```bash
-jarvis start
+aegis start
 ```
 
-Yana yoqadi (kompyuter yonganda ham o'zi yonadigan bo'ladi). `jarvis status` — hozirgi holat.
+Yana yoqadi (kompyuter yonganda ham o'zi yonadigan bo'ladi). `aegis status` — hozirgi holat.
 
-Windows'da: soat yonidagi belgi → **Jarvisni o'chirish**. Qayta yoqish: Pusk → PowerShell → `jarvis start`.
+Windows'da: soat yonidagi belgi → **Aegisni o'chirish**. Qayta yoqish: Pusk → PowerShell → `aegis start`.
 
 ## Sozlamalar
 
-`jarvis config` sozlamalar faylini ochadi (Linux: `~/.config/jarvis/env`, Windows: `%APPDATA%\jarvis\env`).
+`aegis config` sozlamalar faylini ochadi (Linux: `~/.config/aegis/env`, Windows: `%APPDATA%\aegis\env`).
 Muhimlari:
 
 | Sozlama | Nima qiladi |
 | --- | --- |
-| `JARVIS_LOCATION=Toshkent` | ob-havo kabi savollarda joy aytilmasa shu joy olinadi |
-| `JARVIS_WAKE_THRESHOLD=0.6` | "Hey Jarvis" sezgirligi. O'zidan yonib ketaversa oshiring (0.7), eshitmasa kamaytiring (0.5) |
-| `JARVIS_WAKE_FRAMES=2` | so'z ketma-ket nechta 80 ms bo'lakda eshitilishi kerak. Ko'proq = o'zidan yonishi kamroq |
-| `JARVIS_WAKE=0` | "Hey Jarvis" butunlay o'chadi, faqat tugma/yorliq bilan gaplashasiz |
-| `JARVIS_VOICE=Charon` | ovoz (30 ta ovoz bor, Jarvisdan "ovozingni almashtir" deb so'rasangiz ham bo'ladi) |
-| `JARVIS_IDLE_SECONDS=25` | jim tursangiz necha soniyadan keyin suhbat yopiladi |
-| `JARVIS_BARGE_IN=1` | Jarvis gapirayotganda uning gapini bo'lish (faqat quloqchin bilan) |
-| `JARVIS_HOTKEY=<ctrl>+<alt>+j` | Windows'dagi gaplashish tugmasi |
+| `AEGIS_LOCATION=Toshkent` | ob-havo kabi savollarda joy aytilmasa shu joy olinadi |
+| `AEGIS_WAKE_THRESHOLD=0.6` | "Hey Aegis" sezgirligi. O'zidan yonib ketaversa oshiring (0.7), eshitmasa kamaytiring (0.5) |
+| `AEGIS_WAKE_FRAMES=2` | so'z ketma-ket nechta 80 ms bo'lakda eshitilishi kerak. Ko'proq = o'zidan yonishi kamroq |
+| `AEGIS_WAKE=0` | "Hey Aegis" butunlay o'chadi, faqat tugma/yorliq bilan gaplashasiz |
+| `AEGIS_VOICE=Charon` | ovoz (30 ta ovoz bor, Aegisdan "ovozingni almashtir" deb so'rasangiz ham bo'ladi) |
+| `AEGIS_IDLE_SECONDS=25` | jim tursangiz necha soniyadan keyin suhbat yopiladi |
+| `AEGIS_BARGE_IN=1` | Aegis gapirayotganda uning gapini bo'lish (faqat quloqchin bilan) |
+| `AEGIS_HOTKEY=<ctrl>+<alt>+j` | Windows'dagi gaplashish tugmasi |
 
-O'zgartirgandan keyin: `jarvis restart`.
+O'zgartirgandan keyin: `aegis restart`.
 
 ## Nimalar ishlaydi
 
@@ -114,17 +114,17 @@ O'zgartirgandan keyin: `jarvis restart`.
 GNOME va KDE Wayland xavfsizlik uchun dasturlarga sichqoncha va klaviaturani boshqarishga ruxsat bermaydi. Hamma
 imkoniyat kerak bo'lsa, kirish oynasida "Ubuntu on Xorg" sessiyasini tanlang.
 
-`jarvis doctor` shu kompyuterda nimalar ishlashini ko'rsatadi.
+`aegis doctor` shu kompyuterda nimalar ishlashini ko'rsatadi.
 
 ## Muammolar
 
-- **O'zidan yonib ketyapti.** Sozlamalarda `JARVIS_WAKE_THRESHOLD=0.7` qiling, keyin `jarvis restart`. `jarvis log` da
+- **O'zidan yonib ketyapti.** Sozlamalarda `AEGIS_WAKE_THRESHOLD=0.7` qiling, keyin `aegis restart`. `aegis log` da
   `wake word ignored (peak …)` qatorlari qaysi ball bilan rad etilganini ko'rsatadi.
-- **"Hey Jarvis"ni eshitmayapti.** Mikrofonni tekshiring (`jarvis doctor`), aniqroq va bir oz balandroq ayting yoki
-  `JARVIS_WAKE_THRESHOLD=0.5` qiling. Windows: Sozlamalar → Maxfiylik → Mikrofon → "Ilovalarga ruxsat" yoqilgan bo'lsin.
+- **"Hey Aegis"ni eshitmayapti.** Mikrofonni tekshiring (`aegis doctor`), aniqroq va bir oz balandroq ayting yoki
+  `AEGIS_WAKE_THRESHOLD=0.5` qiling. Windows: Sozlamalar → Maxfiylik → Mikrofon → "Ilovalarga ruxsat" yoqilgan bo'lsin.
 - **"Kalit limiti tugagan".** Bepul kalitning kunlik chegarasi bor. Ertaga ishlaydi yoki boshqa Google hisobidan yangi
-  kalit oling va `jarvis set-key` qiling.
-- **Boshqa xato.** `jarvis log` (Windows: soat yonidagi belgi → Log).
+  kalit oling va `aegis set-key` qiling.
+- **Boshqa xato.** `aegis log` (Windows: soat yonidagi belgi → Log).
 
 ## Yangilash va o'chirib tashlash
 
@@ -133,51 +133,52 @@ Yangilash: o'rnatish buyrug'ini qayta bering (kalit va sozlamalar saqlanib qolad
 O'chirib tashlash:
 
 ```bash
-jarvis uninstall
+aegis uninstall
 ```
 
 ```bash
-uv tool uninstall jarvis-uz
+uv tool uninstall aegis
 ```
 
 ## Barcha buyruqlar
 
 ```
-jarvis setup            birinchi sozlash (kalit, model, avtomatik ishga tushish)
-jarvis start | stop     yoqish / o'chirish (o'chiq qolsa, qayta yonmaydi)
-jarvis restart | status
-jarvis talk | end       "Hey Jarvis"siz gaplashish / suhbatni tugatish
-jarvis toggle           gaplashish yoki tugatish (klaviatura yorlig'i uchun)
-jarvis set-key          nusxalangan yangi kalitni qo'yish
-jarvis key-page         kalit olish sahifasini ochish
-jarvis check-key        kalitni tekshirish
-jarvis config | log     sozlamalar fayli / log
-jarvis doctor           bu kompyuterda nimalar ishlaydi
-jarvis uninstall        o'chirish va avtomatik ishga tushishni olib tashlash
+aegis setup            birinchi sozlash (kalit, avtomatik ishga tushish)
+aegis start | stop     yoqish / o'chirish (o'chiq qolsa, qayta yonmaydi)
+aegis restart | status
+aegis talk | end       "Hey Aegis"siz gaplashish / suhbatni tugatish
+aegis toggle           gaplashish yoki tugatish (klaviatura yorlig'i uchun)
+aegis set-key          nusxalangan yangi kalitni qo'yish
+aegis key-page         kalit olish sahifasini ochish
+aegis check-key        kalitni tekshirish
+aegis config | log     sozlamalar fayli / log
+aegis doctor           bu kompyuterda nimalar ishlaydi
+aegis uninstall        o'chirish va avtomatik ishga tushishni olib tashlash
 ```
 
 ## Mualliflar va litsenziyalar
 
-- Jarvis kodi: MIT litsenziyasi (`LICENSE`).
-- "Hey Jarvis"ni aniqlash [openWakeWord](https://github.com/dscripka/openWakeWord) (Apache 2.0) usulida ishlaydi
-  (`src/jarvis_uz/wakeword.py`). Uning `hey_jarvis` modeli muallif tomonidan CC BY-NC-SA 4.0 (notijorat) litsenziyasida
-  tarqatiladi; Jarvis uni o'zi bilan olib yurmaydi, `jarvis setup` openWakeWord sahifasidan yuklab oladi.
+- Aegis kodi: MIT litsenziyasi (`LICENSE`).
+- "Hey Aegis"ni aniqlash [openWakeWord](https://github.com/dscripka/openWakeWord) (Apache 2.0) usulida va uning
+  ovoz modellari (`melspectrogram.onnx`, `embedding_model.onnx`, Apache 2.0) bilan ishlaydi (`src/aegis/wakeword.py`).
+- `hey_aegis.onnx` modeli Aegis uchun `training/` dagi skriptlar bilan o'rgatilgan. Batafsil:
+  [`src/aegis/models/LICENSE.md`](src/aegis/models/LICENSE.md).
 - Ovozni aniqlash: [Silero VAD](https://github.com/snakers4/silero-vad) (MIT).
 
 ---
 
 ## English
 
-Jarvis is an Uzbek-speaking voice assistant: a local "Hey Jarvis" wake word (openWakeWord) followed by a Gemini Live
+Aegis is an Uzbek-speaking voice assistant: a local "Hey Aegis" wake word (openWakeWord) followed by a Gemini Live
 voice conversation that can control the computer (apps, windows, media, volume, keyboard, mouse, screen). It runs on
 Linux (X11, GNOME/KDE Wayland, Hyprland, Sway) and Windows 10/11. Each user brings their own free Google AI Studio
 API key.
 
-Install: Linux `curl -fsSL https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.sh | sh`;
-Windows PowerShell `irm https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.ps1 | iex`.
+Install: Linux `curl -fsSL https://raw.githubusercontent.com/imxumoyun/aegis/main/install.sh | sh`;
+Windows PowerShell `irm https://raw.githubusercontent.com/imxumoyun/aegis/main/install.ps1 | iex`.
 The installer gets [uv](https://docs.astral.sh/uv/), which installs Python 3.11 and the dependencies in their own
-environment, then `jarvis setup` asks for the key in a small window and enables start at login.
+environment, then `aegis setup` asks for the key in a small window and enables start at login.
 
-The system prompt is Uzbek; `JARVIS_LANG` and `JARVIS_PROMPT_EXTRA` let you adapt it.
+The system prompt is Uzbek; `AEGIS_LANG` and `AEGIS_PROMPT_EXTRA` let you adapt it.
 
 License: MIT.

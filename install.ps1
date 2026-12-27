@@ -1,15 +1,15 @@
-# Jarvis o'rnatuvchisi (Windows 10 va 11). PowerShell'da:
+# Aegis o'rnatuvchisi (Windows 10 va 11). PowerShell'da:
 #
-#   irm https://raw.githubusercontent.com/imxumoyun/jarvis-uz/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/imxumoyun/aegis/main/install.ps1 | iex
 #
-# Administrator huquqi kerak emas. uv (Python boshqaruvchisi), Jarvis, keyin "jarvis setup":
-# Google API kaliti oynasi, "Hey Jarvis" modeli, kompyuter yonganda ishga tushish.
+# Administrator huquqi kerak emas. uv (Python boshqaruvchisi), Aegis, keyin "aegis setup":
+# Google API kaliti oynasi, "Hey Aegis" modeli, kompyuter yonganda ishga tushish.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-$repo = if ($env:JARVIS_REPO) { $env:JARVIS_REPO } else { "https://github.com/imxumoyun/jarvis-uz" }
-$ref = if ($env:JARVIS_REF) { $env:JARVIS_REF } else { "main" }
-$src = if ($env:JARVIS_SOURCE) { "jarvis-uz @ $env:JARVIS_SOURCE" } else { "jarvis-uz @ $repo/archive/$ref.zip" }
+$repo = if ($env:AEGIS_REPO) { $env:AEGIS_REPO } else { "https://github.com/imxumoyun/aegis" }
+$ref = if ($env:AEGIS_REF) { $env:AEGIS_REF } else { "main" }
+$src = if ($env:AEGIS_SOURCE) { "aegis @ $env:AEGIS_SOURCE" } else { "aegis @ $repo/archive/$ref.zip" }
 
 function Say($m) { Write-Host "==> $m" -ForegroundColor Green }
 
@@ -19,20 +19,20 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
 }
 
-# A running Jarvis keeps its files open; stop it before replacing them.
-$old = Get-Command jarvis -ErrorAction SilentlyContinue
+# A running Aegis keeps its files open; stop it before replacing them.
+$old = Get-Command aegis -ErrorAction SilentlyContinue
 if ($old) { & $old.Source stop 2>$null | Out-Null }
 
-Say "Jarvis o'rnatilmoqda (birinchi marta 1-3 daqiqa)"
-uv tool install --quiet --python 3.11 --force --reinstall-package jarvis-uz $src
-if ($LASTEXITCODE -ne 0) { throw "Jarvis o'rnatilmadi" }
+Say "Aegis o'rnatilmoqda (birinchi marta 1-3 daqiqa)"
+uv tool install --quiet --python 3.11 --force --reinstall-package aegis $src
+if ($LASTEXITCODE -ne 0) { throw "Aegis o'rnatilmadi" }
 
 $bin = (uv tool dir --bin).Trim()
 uv tool update-shell 2>$null | Out-Null
 
-if ($env:JARVIS_NO_SETUP) {
-    Say "O'rnatildi. Sozlash: jarvis setup"
+if ($env:AEGIS_NO_SETUP) {
+    Say "O'rnatildi. Sozlash: aegis setup"
     return
 }
 Say "Sozlash"
-& "$bin\jarvis.exe" setup
+& "$bin\aegis.exe" setup
