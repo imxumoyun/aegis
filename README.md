@@ -101,18 +101,24 @@ O'zgartirgandan keyin: `aegis restart`.
 
 ## Nimalar ishlaydi
 
-| | Windows | Linux X11 | GNOME / KDE Wayland | Hyprland, Sway |
-| --- | :-: | :-: | :-: | :-: |
-| Savollarga javob (Google qidiruv) | ✓ | ✓ | ✓ | ✓ |
-| Dastur ochish, sayt, YouTube | ✓ | ✓ | ✓ | ✓ |
-| Ovoz, musiqa, yorug'lik, qulflash | ✓ | ✓ | ✓ | ✓ |
-| Oynalarni ko'rish, o'tish, yopish | ✓ | ✓ | KDE: `kdotool` bilan | ✓ |
-| Tugma bosish, matn yozish | ✓ | ✓ | — | ✓ |
-| Ekranga qarash va sichqoncha | ✓ | ✓ | faqat qarash | ✓ |
-| Ish stollari, mavzular, panel | — | — | — | Hyprland / Omarchy |
+| | Windows | Linux X11 | GNOME Wayland (Fedora, Ubuntu) | KDE Wayland | Hyprland, Sway |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| Savollarga javob (Google qidiruv) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Dastur ochish, sayt, YouTube | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Ovoz, musiqa, yorug'lik, qulflash | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Oynalarni ko'rish, o'tish, yopish | ✓ | ✓ | ✓ | `kdotool` bilan | ✓ |
+| Tugma bosish, matn yozish | ✓ | ✓ | ✓ | — | ✓ |
+| Ekranga qarash va sichqoncha | ✓ | ✓ | ✓ | faqat qarash | ✓ |
+| Ish stollari, mavzular, panel | — | — | — | — | Hyprland / Omarchy |
 
-GNOME va KDE Wayland xavfsizlik uchun dasturlarga sichqoncha va klaviaturani boshqarishga ruxsat bermaydi. Hamma
-imkoniyat kerak bo'lsa, kirish oynasida "Ubuntu on Xorg" sessiyasini tanlang.
+**GNOME (Fedora, Ubuntu) da:** GNOME oddiy dasturlarga oynalarni ko'rish, tugma bosish va sichqonchani boshqarishga
+ruxsat bermaydi. Shuning uchun `aegis setup` GNOME'ga Aegis'ning kichik kengaytmasini o'rnatadi (GNOME 45 va undan
+yangi). **O'rnatgandan keyin tizimdan bir marta chiqib, qayta kiring** — GNOME yangi kengaytmani faqat shunda
+yuklaydi. Kengaytmadan faqat Aegis foydalana oladi (u har safar yangi maxfiy kalit yaratadi va faqat Aegis o'qiy
+oladigan faylga yozadi). `aegis doctor` uning holatini ko'rsatadi.
+
+KDE Wayland dasturlarga klaviatura va sichqonchani boshqarishga ruxsat bermaydi; hamma imkoniyat kerak bo'lsa, kirish
+oynasida X11 sessiyasini tanlang.
 
 `aegis doctor` shu kompyuterda nimalar ishlashini ko'rsatadi.
 
@@ -171,7 +177,7 @@ aegis uninstall        o'chirish va avtomatik ishga tushishni olib tashlash
 
 Aegis is an Uzbek-speaking voice assistant: a local "Hey Aegis" wake word (openWakeWord) followed by a Gemini Live
 voice conversation that can control the computer (apps, windows, media, volume, keyboard, mouse, screen). It runs on
-Linux (X11, GNOME/KDE Wayland, Hyprland, Sway) and Windows 10/11. Each user brings their own free Google AI Studio
+Linux (X11, GNOME Wayland through a bundled GNOME Shell extension, KDE, Hyprland, Sway) and Windows 10/11. Each user brings their own free Google AI Studio
 API key.
 
 Install: Linux `curl -fsSL https://raw.githubusercontent.com/imxumoyun/aegis/main/install.sh | sh`;

@@ -49,3 +49,14 @@ jobs:
           tar czf /tmp/src.tar.gz --exclude=.git -C .. "$(basename "$PWD")"
           AEGIS_SOURCE=/tmp/src.tar.gz AEGIS_NO_SETUP=1 sh install.sh
           ~/.local/bin/aegis doctor
+
+  gnome:
+    # A real GNOME Shell (headless) with Aegis' extension: windows, apps, typing, mouse, screenshots.
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: >
+          dnf install -y -q --setopt=install_weak_deps=False gnome-shell gnome-text-editor gnome-calculator
+          python3-dbusmock python3-jeepney python3-pillow mesa-dri-drivers xorg-x11-server-Xwayland dbus-daemon
+      - run: ln -s "$GITHUB_WORKSPACE" /src && dbus-run-session -- bash tests/gnome/run.sh

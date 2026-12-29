@@ -70,8 +70,10 @@ def cmd_setup(args):
     else:
         k = keys.current_key()
         out(f"Google API kaliti bor (…{k[-4:]}). Yangisini qo'yish: aegis set-key")
+    relogin = False
     if IS_LINUX:
         install_omarchy_plugins()
+        relogin = install_gnome_extension()
     if "--no-start" in args:
         return 0
     ok = service.start()
@@ -81,7 +83,26 @@ def cmd_setup(args):
         out("Soat yonidagi mikrofon belgisi — Aegis menyusi. Ctrl+Alt+J — gaplashish.")
     elif not shutil.which("omarchy"):
         out("Klaviatura yorlig'i qo'ying (Sozlamalar → Klaviatura → Maxsus yorliq):  aegis toggle")
+    if relogin:
+        out("\nMUHIM: oynalarni boshqarish, tugma bosish va sichqoncha ishlashi uchun tizimdan bir marta chiqib, "
+            "qayta kiring (Log Out). GNOME yangi kengaytmani faqat shunda yuklaydi.")
     return 0 if ok else 1
+
+
+def install_gnome_extension():
+    """On GNOME Wayland: Aegis' GNOME Shell extension (windows, keys, mouse, screenshots). True if a re-login is
+    needed before it works."""
+    from .tools import gnome
+    from .tools.base import session_kind
+    if not (gnome.is_gnome() and session_kind() == "wayland" and shutil.which("gnome-extensions")):
+        return False
+    try:
+        need = gnome.install()
+    except Exception as e:
+        out(f"GNOME kengaytmasini o'rnatib bo'lmadi: {e}")
+        return False
+    out("GNOME uchun Aegis kengaytmasi o'rnatildi.")
+    return need
 
 
 def cmd_set_key(args):
@@ -206,6 +227,12 @@ def cmd_doctor():
     out(f"Ishlaydigan amallar ({len(tools)}): {', '.join(tools)}")
     if d.missing:
         out(f"Bu tizimda yo'q: {', '.join(sorted(d.missing))}")
+    from .tools import gnome
+    if IS_LINUX and gnome.is_gnome():
+        st = ("ishlayapti" if gnome.GnomeShell().available() else
+              "o'rnatilgan, lekin hali yuklanmagan: tizimdan chiqib-kiring" if gnome.installed() else
+              "o'rnatilmagan: aegis setup")
+        out(f"GNOME kengaytmasi: {st}")
     out(service.status_text())
     return 0
 
@@ -213,6 +240,11 @@ def cmd_doctor():
 def cmd_uninstall():
     service.remove()
     out("Aegis to'xtatildi va avtomatik ishga tushishi o'chirildi.")
+    if IS_LINUX:
+        from .tools import gnome
+        if gnome.installed():
+            gnome.uninstall()
+            out("GNOME kengaytmasi olib tashlandi.")
     out("Dasturni o'chirish:  uv tool uninstall aegis")
     out(f"Sozlamalar (kalit) saqlanib qoldi: {ENV_FILE}")
     return 0

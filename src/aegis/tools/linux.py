@@ -2,9 +2,9 @@
 
 What works depends on the session:
 - X11: everything, through xdotool and wmctrl.
+- GNOME Wayland: GNOME lets no ordinary program list windows, press keys or move the mouse, so Aegis brings a small
+  GNOME Shell extension that does (gnome.py); it starts working after the next login.
 - KDE Wayland: windows through kdotool if it is installed; no mouse or keyboard.
-- GNOME Wayland: GNOME lets no program move the mouse, press keys or list windows, so those tools are left out;
-  apps, sound, media, web, questions and the rest work.
 - wlroots compositors (Sway, Hyprland, river, ...): keyboard through wtype, mouse through a virtual pointer.
 """
 import glob
@@ -17,7 +17,8 @@ import subprocess
 import time
 from pathlib import Path
 
-from .base import HOME, Desktop, bg, norm, run, score_name, session_kind, which
+from .base import HOME, Desktop, bg, norm, run, score_name, scoped, session_kind, which
+from . import gnome
 
 KEYNAMES = {"enter": "Return", "return": "Return", "esc": "Escape", "escape": "Escape", "tab": "Tab", "space": "space",
             "backspace": "BackSpace", "delete": "Delete", "up": "Up", "down": "Down", "left": "Left", "right": "Right",
@@ -79,7 +80,7 @@ def desktop_entries():
                 continue  # an earlier directory overrides it
             ids.add(did)
             e = {"id": did, "path": f, "name": None, "generic": "", "keywords": "", "wmclass": "", "exec": "",
-                 "hidden": False}
+                 "hidden": False, "names": []}
             try:
                 section = None
                 for line in open(f, errors="ignore"):
@@ -92,6 +93,8 @@ def desktop_entries():
                     k, _, v = line.partition("=")
                     if k == "Name" and not e["name"]:
                         e["name"] = v
+                    elif k.startswith("Name[") and k[5:7] in LANGS:
+                        e["names"].append(v)  # the app's name in the user's language ("Fayllar", "Файлы")
                     elif k == "GenericName":
                         e["generic"] = v
                     elif k == "Keywords":
@@ -113,7 +116,8 @@ def find_entry(name):
     q = norm(name)
     best = None
     for e in desktop_entries():
-        s = score_name(q, e["name"], e["id"].removesuffix(".desktop").split(".")[-1], e["id"].removesuffix(".desktop"))
+        s = score_name(q, e["name"], e["id"].removesuffix(".desktop").split(".")[-1], e["id"].removesuffix(".desktop"),
+                       *e["names"])
         if not s and q in norm(e["generic"] + " " + e["keywords"]).split():
             s = 1  # "calculator" finds GNOME Calculator through its GenericName
         if s and (best is None or s > best[0]):
@@ -121,14 +125,22 @@ def find_entry(name):
     return best[1] if best else None
 
 
+LANGS = {(os.environ.get(v) or "")[:2] for v in ("LANG", "LANGUAGE", "LC_MESSAGES")} | {"uz", "ru"}
+
+
 def launch_entry(e):
-    if which("gtk-launch"):
-        bg(["gtk-launch", e["id"].removesuffix(".desktop")])
-    elif which("gio"):
-        bg(["gio", "launch", e["path"]])
-    else:
-        cmd = re.sub(r"%[a-zA-Z]", "", e["exec"]).strip()
+    """Start a .desktop entry by its file (gtk-launch by id fails when the service's XDG_DATA_DIRS lacks the
+    Flatpak folders). Returns an error text or ''."""
+    if which("gio"):
+        out = run(scoped(["gio", "launch", e["path"]]), timeout=15)
+        if not out or "error" not in out.lower():
+            return ""
+    cmd = re.sub(r"%[a-zA-Z]", "", e["exec"]).strip()
+    try:
         bg(shlex.split(cmd))
+        return ""
+    except (OSError, ValueError) as ex:
+        return str(ex)
 
 
 class LinuxDesktop(Desktop):
@@ -141,10 +153,21 @@ class LinuxDesktop(Desktop):
         self.wlroots = self.session == "wayland" and self.desktop.lower() in WLROOTS
         self.x11 = self.session == "x11"
         self.missing = set()
-        self.wintool = "wmctrl" if self.x11 and which("wmctrl") else "kdotool" if which("kdotool") else None
+        self.gnome = None
+        self.gnome_pending = False  # GNOME without the extension running yet
+        if self.session == "wayland" and gnome.is_gnome():
+            g = gnome.GnomeShell()
+            if g.available():
+                self.gnome = g
+            else:
+                self.gnome_pending = True
+        self.wintool = ("gnome" if self.gnome else "wmctrl" if self.x11 and which("wmctrl")
+                        else "kdotool" if which("kdotool") else None)
         if not self.wintool:
             self.missing |= {"list_windows", "focus_window", "window"}
-        if self.x11:
+        if self.gnome:
+            pass  # the extension does keys, mouse and screenshots
+        elif self.x11:
             if not which("xdotool"):
                 self.missing |= {"press_keys", "type_text", "click", "scroll", "telegram_open_chat"}
         elif self.wlroots:
@@ -167,7 +190,10 @@ class LinuxDesktop(Desktop):
 
     def prompt_hints(self):
         h = [f"- Bu kompyuter: {self.os_desc}."]
-        if "press_keys" in self.missing:
+        if self.gnome_pending:
+            h.append("- Oynalarni ko'rish/yopish, tugma bosish va sichqoncha uchun Aegis'ning GNOME kengaytmasi kerak: "
+                     "foydalanuvchi 'aegis setup' qilib, keyin tizimdan bir marta chiqib-kirsin. So'ralsa, shuni ayt.")
+        elif "press_keys" in self.missing:
             h.append("- Bu sessiyada tugma bosish, matn yozish va sichqoncha ishlamaydi; so'ralsa, buni qisqa ayt.")
         return "\n".join(h)
 
@@ -195,13 +221,40 @@ class LinuxDesktop(Desktop):
                 return {"result": f"{r['window']['app']} allaqachon ochiq edi, unga o'tildi"}
         for exe in self.ALIASES.get(key, []):
             if which(exe):
+                e = find_entry(exe)
+                if self.gnome and e:
+                    try:
+                        if self.gnome.activate_app(e["id"]):
+                            return {"result": f"{e['name']} ochildi"}
+                    except Exception:
+                        pass
                 bg([exe])
                 return {"result": f"{name} ochildi"}
         e = find_entry(key)
         if not e:
             return {"error": f"'{name}' nomli dastur topilmadi"}
-        launch_entry(e)
-        return {"result": f"{e['name']} ochildi"}
+        if self.gnome:
+            try:
+                if self.gnome.activate_app(e["id"]):  # GNOME opens it, or brings its window forward
+                    self._focus_new(e["id"])
+                    return {"result": f"{e['name']} ochildi"}
+            except Exception:
+                pass
+        err = launch_entry(e)
+        return {"error": f"{e['name']} ochilmadi: {err[:150]}"} if err else {"result": f"{e['name']} ochildi"}
+
+    def _focus_new(self, desktop_id, wait=4.0):
+        """GNOME: once the app's window is there, make sure it has the focus, so what is said next (type, press)
+        goes to it."""
+        end = time.time() + wait
+        while time.time() < end:
+            for w in self.gnome.windows():
+                if w["app_id"] == desktop_id:
+                    if not w["focused"]:
+                        self.gnome.window_action(w["id"], "activate")
+                    time.sleep(1.0)  # a window that has just appeared is not ready for a paste yet
+                    return
+            time.sleep(0.25)
 
     def _browser(self, url):
         if which("xdg-open"):
@@ -212,7 +265,12 @@ class LinuxDesktop(Desktop):
     # ------------------------------------------------------------ windows: wmctrl (X11) or kdotool (KDE)
     def _windows(self):
         out = []
-        if self.wintool == "wmctrl":
+        if self.wintool == "gnome":
+            for w in self.gnome.windows():
+                out.append({"id": str(w["id"]), "app": w["app"] or w["wm_class"], "focused": w["focused"],
+                            "cls": f"{w['wm_class']} {w['app_id'].removesuffix('.desktop')} {w['app']}",
+                            "title": w["title"]})
+        elif self.wintool == "wmctrl":
             for line in run(["wmctrl", "-lx"]).splitlines():
                 p = line.split(None, 4)
                 if len(p) >= 4 and p[1] != "-1":
@@ -224,6 +282,8 @@ class LinuxDesktop(Desktop):
         return out
 
     def _active_id(self):
+        if self.wintool == "gnome":
+            return next((w["id"] for w in self._windows() if w["focused"]), "")
         if self.wintool == "wmctrl" and which("xdotool"):
             try:
                 return hex(int(run(["xdotool", "getactivewindow"])))
@@ -248,6 +308,9 @@ class LinuxDesktop(Desktop):
         return [w for _, w in sorted(scored, key=lambda x: -x[0])]
 
     def list_windows(self):
+        if self.wintool == "gnome":
+            wins = [{"app": w["app"], "title": w["title"][:80], "focused": w["focused"]} for w in self._windows()]
+            return {"windows": wins, "count": len(wins)}
         act = self._active_id()
         wins = [{"app": w["app"], "title": w["title"][:80], "focused": int(w["id"], 16) == int(act, 16)
                  if act.startswith("0x") and w["id"].startswith("0x") else w["id"] == act} for w in self._windows()]
@@ -260,7 +323,9 @@ class LinuxDesktop(Desktop):
         if not wins:
             return {"error": f"'{query}' oynasi topilmadi"}
         w = wins[0]
-        if self.wintool == "wmctrl":
+        if self.wintool == "gnome":
+            self.gnome.window_action(w["id"], "activate")
+        elif self.wintool == "wmctrl":
             run(["wmctrl", "-i", "-a", w["id"]])
         else:
             run(["kdotool", "windowactivate", w["id"]])
@@ -269,7 +334,9 @@ class LinuxDesktop(Desktop):
     def close_app(self, name: str = "active", all_windows: bool = False):
         if name in ("", "active", "this", "current"):
             wid = self._active_id()
-            if wid and self.wintool == "wmctrl":
+            if wid and self.wintool == "gnome":
+                self.gnome.window_action(wid, "close")
+            elif wid and self.wintool == "wmctrl":
                 run(["wmctrl", "-i", "-c", wid])
             elif wid and self.wintool == "kdotool":
                 run(["kdotool", "windowclose", wid])
@@ -285,7 +352,10 @@ class LinuxDesktop(Desktop):
             return {"error": f"'{name}' oynasi topilmadi"}
         targets = wins if all_windows else wins[:1]
         for w in targets:
-            run(["wmctrl", "-i", "-c", w["id"]] if self.wintool == "wmctrl" else ["kdotool", "windowclose", w["id"]])
+            if self.wintool == "gnome":
+                self.gnome.window_action(w["id"], "close")
+            else:
+                run(["wmctrl", "-i", "-c", w["id"]] if self.wintool == "wmctrl" else ["kdotool", "windowclose", w["id"]])
         return {"result": f"{len(targets)} ta oyna yopildi"}
 
     window_actions = ["minimize", "maximize", "restore", "fullscreen", "close"]
@@ -301,6 +371,11 @@ class LinuxDesktop(Desktop):
         wid = self._active_id()
         if not wid:
             return {"error": "faol oyna yo'q"}
+        if self.wintool == "gnome":
+            if action not in self.window_actions:
+                return {"error": f"noma'lum amal: {action}"}
+            self.gnome.window_action(wid, action)
+            return {"result": "bajarildi"}
         if self.wintool == "kdotool":
             if action == "minimize":
                 run(["kdotool", "windowminimize", wid])
@@ -375,7 +450,7 @@ class LinuxDesktop(Desktop):
 
     # ------------------------------------------------------------ screen
     def _can_capture(self):
-        if self.x11:
+        if self.x11 or self.gnome:
             return True
         return bool(which("grim") and self.wlroots) or bool(which("gnome-screenshot")) or bool(which("spectacle"))
 
@@ -385,6 +460,18 @@ class LinuxDesktop(Desktop):
         from PIL import Image
         import io
         import tempfile
+        if self.gnome:
+            from ..paths import STATE_DIR
+            path = STATE_DIR / "screen.png"
+            try:
+                self.gnome.screenshot(path)
+                img = Image.open(path)
+                img.load()
+            finally:
+                path.unlink(missing_ok=True)
+            w, h = self.gnome.screen_size()  # clicks go in the shell's (logical) coordinates
+            self._last_shot = {"x": 0, "y": 0, "w": w, "h": h}
+            return self._jpeg(img)
         if self.wlroots and which("grim"):
             data = subprocess.run(["grim", "-s", "1", "-t", "png", "-"], capture_output=True, timeout=10).stdout
             img = Image.open(io.BytesIO(data))
@@ -408,6 +495,13 @@ class LinuxDesktop(Desktop):
         """One or more shortcuts separated by spaces, e.g. 'ctrl+t', 'Return', 'Escape ctrl+f'."""
         for combo in keys.split():
             mods, key = parse_combo(combo)
+            if self.gnome:
+                kv = [gnome.keyval(m) for m in mods] + [gnome.keyval(key)]
+                if None in kv:
+                    return {"error": f"noma'lum tugma: {combo}"}
+                self.gnome.press(kv)
+                time.sleep(0.15)
+                continue
             if self.x11:
                 xmods = ["super" if m == "logo" else "ISO_Level3_Shift" if m == "altgr" else m for m in mods]
                 out = run(["xdotool", "key", "--clearmodifiers", "+".join(xmods + [key])])
@@ -425,7 +519,9 @@ class LinuxDesktop(Desktop):
         return {"result": "bosildi"}
 
     def type_text(self, text: str):
-        if self.x11:
+        if self.gnome:
+            self.gnome.type_text(text)
+        elif self.x11:
             run(["xdotool", "type", "--delay", "12", "--", text], timeout=60)
         else:
             run(["wtype", "--", text], timeout=60)
@@ -433,6 +529,9 @@ class LinuxDesktop(Desktop):
 
     def click(self, x: float, y: float, button: str = "left", double: bool = False):
         lx, ly = self._to_screen(x, y)
+        if self.gnome:
+            self.gnome.click(lx, ly, {"left": 1, "middle": 2, "right": 3}.get(button, 1), 2 if double else 1)
+            return {"result": "bosildi"}
         if self.x11:
             b = {"left": "1", "middle": "2", "right": "3"}.get(button, "1")
             run(["xdotool", "mousemove", str(int(lx)), str(int(ly)), "click", "--repeat", "2" if double else "1", b])
@@ -448,6 +547,9 @@ class LinuxDesktop(Desktop):
     def scroll(self, direction: str = "down", amount: int = 5, x: float = 500, y: float = 500):
         lx, ly = self._to_screen(x, y)
         n = max(1, abs(int(amount)))
+        if self.gnome:
+            self.gnome.scroll(lx, ly, -n if direction == "up" else n)
+            return {"result": "aylantirildi"}
         if self.x11:
             run(["xdotool", "mousemove", str(int(lx)), str(int(ly)), "click", "--repeat", str(n),
                  "4" if direction == "up" else "5"])

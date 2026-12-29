@@ -31,6 +31,11 @@ is_wlroots() {
   [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || [ -n "${SWAYSOCK:-}" ]
 }
 
+is_kde() {
+  case "$(printf %s "${XDG_CURRENT_DESKTOP:-}" | tr '[:upper:]' '[:lower:]')" in *kde*) return 0 ;; esac
+  return 1
+}
+
 system_packages() {
   # name of each tool -> package; only missing ones are installed
   need=""
@@ -43,6 +48,8 @@ system_packages() {
   if is_wlroots; then
     for t in wtype grim; do has "$t" || need="$need $t"; done
   fi
+  # KDE Plasma on Wayland: windows through kdotool (packaged on Fedora and Arch)
+  if is_kde && ! has kdotool && { has dnf || has pacman; }; then need="$need kdotool"; fi
   [ -z "$need" ] && return 0
 
   if has apt-get; then

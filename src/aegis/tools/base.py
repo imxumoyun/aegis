@@ -42,13 +42,21 @@ def run(cmd, timeout=10, **kw):
         return f"{cmd[0]}: topilmadi"
 
 
+def scoped(cmd):
+    """When Aegis runs as a systemd service, run cmd in its own scope: otherwise an app it starts lives in Aegis'
+    cgroup and is killed whenever Aegis restarts."""
+    if not IS_WINDOWS and os.environ.get("INVOCATION_ID") and shutil.which("systemd-run"):
+        return ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--", *cmd]
+    return cmd
+
+
 def bg(cmd, **kw):
     """Start a program that should outlive Aegis."""
     if IS_WINDOWS:
         flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, **kw)
     else:
-        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, **kw)
+        subprocess.Popen(scoped(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, **kw)
 
 
 def norm(s):

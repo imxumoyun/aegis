@@ -1,0 +1,8 @@
+{
+  "uuid": "aegis@imxumoyun.github.io",
+  "name": "Aegis",
+  "description": "Lets the Aegis voice assistant see and manage windows, open apps, press keys, move the mouse and take screenshots on GNOME Wayland. Only programs that can read Aegis' private token file may use it.",
+  "url": "https://github.com/imxumoyun/aegis",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51", "52", "53"],
+  "version": 1
+}
