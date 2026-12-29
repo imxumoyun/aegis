@@ -62,10 +62,16 @@ function sleep(ms) {
     }));
 }
 
+function defaultSeat() {
+    // GNOME 47+: through the stage's Clutter context; Clutter.get_default_backend() is gone in GNOME 51
+    const backend = global.stage.get_context?.()?.get_backend?.() ?? Clutter.get_default_backend();
+    return backend.get_default_seat();
+}
+
 class Api {
     constructor(token) {
         this._token = token;
-        const seat = Clutter.get_default_backend().get_default_seat();
+        const seat = defaultSeat();
         this._kbd = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         this._ptr = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     }
@@ -149,6 +155,7 @@ class Api {
         if (!app)
             return false;
         app.activate();
+        Main.overview.hide(); // as GNOME's own app grid does: the app, not the overview, gets the keyboard
         return true;
     }
 
@@ -169,30 +176,48 @@ class Api {
     async TypeTextAsync([token, text], invocation) {
         try {
             this._check(token);
-            // Characters a US-like layout has are typed key by key; the rest (Uzbek ʻ ʼ, Cyrillic, emoji...)
-            // are pasted, since a keyval with no key in the current layout cannot be typed.
-            const pieces = text.match(/[\x20-\x7e\n\t]+|[^\x20-\x7e\n\t]+/gu) || [];
-            for (const piece of pieces) {
-                if (/^[\x20-\x7e\n\t]+$/.test(piece)) {
-                    for (const ch of piece) {
-                        const kv = ch === '\n' ? 0xff0d : ch === '\t' ? 0xff09 : ch.codePointAt(0);
-                        this._kbd.notify_keyval(now(), kv, Clutter.KeyState.PRESSED);
-                        this._kbd.notify_keyval(now(), kv, Clutter.KeyState.RELEASED);
-                        await sleep(8);
-                    }
+            // Enter and Tab are pressed as keys; other text goes, in pieces between them, the way GNOME's own
+            // on-screen keyboard sends it: committed through the input method to the focused text field, which takes
+            // any character (Uzbek ʻ ʼ, Cyrillic, emoji) in order. Without such a field (an X11 app), type it.
+            for (const piece of text.match(/\n|\t|[^\n\t]+/gu) || []) {
+                if (piece === '\n' || piece === '\t') {
+                    this._key(piece === '\n' ? 0xff0d : 0xff09);
+                    await sleep(40);
+                } else if (Main.inputMethod?.currentFocus) {
+                    Main.inputMethod.commit(piece);
+                    await sleep(40);
                 } else {
-                    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, piece);
-                    await sleep(250); // let the focused app hear of the new clipboard before Ctrl+V
-                    this._kbd.notify_keyval(now(), 0xffe3, Clutter.KeyState.PRESSED); // Control_L
-                    this._kbd.notify_keyval(now(), 0x76, Clutter.KeyState.PRESSED); // v
-                    this._kbd.notify_keyval(now(), 0x76, Clutter.KeyState.RELEASED);
-                    this._kbd.notify_keyval(now(), 0xffe3, Clutter.KeyState.RELEASED);
-                    await sleep(250); // and let it fetch the text before typing goes on
+                    await this._typeKeys(piece);
                 }
             }
             invocation.return_value(null);
         } catch (e) {
             invocation.return_gerror(e instanceof GLib.Error ? e : new GLib.Error(Gio.IOErrorEnum, 0, `${e}`));
+        }
+    }
+
+    _key(kv) {
+        this._kbd.notify_keyval(now(), kv, Clutter.KeyState.PRESSED);
+        this._kbd.notify_keyval(now(), kv, Clutter.KeyState.RELEASED);
+    }
+
+    async _typeKeys(text) {
+        // Characters a US-like layout has are typed key by key; the rest are pasted, since a keyval with no key in
+        // the current layout cannot be typed. A paste arrives on its own time, so wait well around it.
+        for (const piece of text.match(/[\x20-\x7e]+|[^\x20-\x7e]+/gu) || []) {
+            if (/^[\x20-\x7e]+$/.test(piece)) {
+                for (const ch of piece) {
+                    this._key(ch.codePointAt(0));
+                    await sleep(8);
+                }
+            } else {
+                St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, piece);
+                await sleep(250);
+                this._kbd.notify_keyval(now(), 0xffe3, Clutter.KeyState.PRESSED); // Control_L
+                this._key(0x76); // v
+                this._kbd.notify_keyval(now(), 0xffe3, Clutter.KeyState.RELEASED);
+                await sleep(500);
+            }
         }
     }
 

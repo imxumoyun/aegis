@@ -3,7 +3,7 @@
 #   podman run --rm -v "$PWD":/src:ro fedora:43 bash -c \
 #     "dnf install -y gnome-shell gnome-text-editor gnome-calculator python3-dbusmock python3-jeepney \
 #        python3-pillow mesa-dri-drivers xorg-x11-server-Xwayland dbus-daemon && dbus-run-session -- bash /src/tests/gnome/run.sh"
-# GNOME Shell needs a system bus with logind and accounts: python-dbusmock provides both, as in GNOME's own CI.
+# GNOME Shell needs a system bus with logind, accounts and UPower: python-dbusmock provides them, as in GNOME's CI.
 set -e
 export XDG_RUNTIME_DIR=/tmp/xdg XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=wayland-0
 export PYTHONPATH=/src/src
@@ -11,6 +11,8 @@ mkdir -p -m 700 "$XDG_RUNTIME_DIR" /run/dbus
 dbus-daemon --system --fork
 python3 -m dbusmock --template logind --system >/tmp/mock-logind.log 2>&1 &
 python3 -m dbusmock --template accounts_service --system >/tmp/mock-accounts.log 2>&1 &
+# and UPower: else GNOME Shell starts the real upowerd, which crashes without hardware (and leaves core dumps)
+python3 -m dbusmock --template upower --system >/tmp/mock-upower.log 2>&1 &
 sleep 2
 gnome-shell --version
 
